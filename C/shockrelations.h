@@ -1,4 +1,10 @@
 // shock relations header with a few solvers
+
+typedef struct {
+	double theta;
+	double beta;
+} Shock;
+
 // normal shock relations
 double normalPr(Station *sta) {
 	return (2.0 * sta->gam * (sta->M * sta->M) - (sta->gam - 1.0)) / (sta->gam + 1.0);
