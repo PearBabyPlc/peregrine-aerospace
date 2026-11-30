@@ -57,8 +57,10 @@ int getISAlayer(double *geop) {
 		if (*geop < ISA_Href[i]) {
 			i -= 1;
 			break;
-		} else if (*geop <= 90000.0) continue;
-		else break;
+		} else if (*geop >= 90000.0) {
+			i = 8;
+			break;
+		} else continue;
 	}
 	return i;
 }
