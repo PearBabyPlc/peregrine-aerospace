@@ -1,0 +1,17 @@
+// constants
+#define MOL_N2 28.014
+#define MOL_O2 31.998
+#define MOL_H2 2.016
+#define MOL_H2O 36.03
+#define MOL_AIR 28.9644
+#define R_UNIV 8314.46
+#define GAMI_AIR 1.4
+#define SQRT_THREE 1.73205080757
+#define R_EARTH 6356766.0
+#define G_EARTH 9.80665
+
+static const double THETA = 3055.0 + (5.0 / 9.0);
+static const double RAD_DEG = 180.0 / M_PI;
+static const double DEG_RAD = M_PI / 180.0;
+static const double RS_AIR = R_UNIV / MOL_AIR;
+static const double G_MOL = G_EARTH * MOL_AIR;
