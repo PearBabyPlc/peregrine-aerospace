@@ -46,7 +46,7 @@ Station newStation() {
 }
 
 void printStation(Station *sta) {
-	printf("Mach %.3f\nP: %.1f Pa\nT: %.1f K\nrho: %.6f kg/m3\ngam: %.3f\nPt: %.1f Pa\nTt: %.1f K\n%.6f N2, %.6f O2, %.6f H2O\nmol: %.3f\nRs: %.1f\nCp: %.1f J/kg-K\nSoS: %.1f m/s\nV: %.1f m/s\nmdot: %.3f kg/s\nA: %.3f m2", sta->M, sta->P, sta->T, sta->rho, sta->gam, sta->Pt, sta->Tt, sta->propN2, sta->propO2, sta->propH2O, sta->mol, sta->Rs, sta->Cp, sta->SoS, sta->V, sta->mdot, sta->A);
+	printf("\nMach %.3f\nP: %.1f Pa\nT: %.1f K\nrho: %.6f kg/m3\ngam: %.3f\nPt: %.1f Pa\nTt: %.1f K\n%.6f N2, %.6f O2, %.6f H2O\nmol: %.3f\nRs: %.1f\nCp: %.1f J/kg-K\nSoS: %.1f m/s\nV: %.1f m/s\nmdot: %.3f kg/s\nA: %.3f m2\n", sta->M, sta->P, sta->T, sta->rho, sta->gam, sta->Pt, sta->Tt, sta->propN2, sta->propO2, sta->propH2O, sta->mol, sta->Rs, sta->Cp, sta->SoS, sta->V, sta->mdot, sta->A);
 }
 
 // isentropic relations
