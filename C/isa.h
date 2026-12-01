@@ -65,8 +65,8 @@ int getISAlayer(double *geop) {
 	return i;
 }
 
-void getISA_PTrho(Station *sta, double altitude) {
-	double geop = geopotentialHeight(&altitude);
+void getISA_PTrho(Station *sta, double *altitude) {
+	double geop = geopotentialHeight(altitude);
 	int layer = getISAlayer(&geop);
 	if (ISA_lapse[layer] != 0.0) {
 		sta->T = ISA_Tref[layer] + (ISA_lapse[layer] * (geop - ISA_Href[layer]));
