@@ -14,6 +14,8 @@
 #include "shockrelations.h"
 #include "combustion.h"
 
+// probably good to define all major functions here instead of in headers
+// less confusion
 Station getAmbient(double altitude, double Mach) {
 	Station amb;
 	resetStation(&amb);
