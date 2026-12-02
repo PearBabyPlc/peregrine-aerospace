@@ -7,9 +7,9 @@ typedef struct {
 	double gam;
 	double Pt;
 	double Tt;
-	double propN2;
-	double propO2;
-	double propH2O;
+	double massOther;
+	double massO2;
+	double massH2O;
 	double mol;
 	double Rs;
 	double Cp;
@@ -27,9 +27,9 @@ void resetStation(Station *sta) {
 	sta->gam = 0.0;
 	sta->Pt = 0.0;
 	sta->Tt = 0.0;
-	sta->propN2 = 0.0;
-	sta->propO2 = 0.0;
-	sta->propH2O = 0.0;
+	sta->massOther = 0.0;
+	sta->massO2 = 0.0;
+	sta->massH2O = 0.0;
 	sta->mol = 0.0;
 	sta->Rs = 0.0;
 	sta->Cp = 0.0;
@@ -46,7 +46,7 @@ Station newStation() {
 }
 
 void printStation(Station *sta) {
-	printf("\nMach %.3f\nP: %.1f Pa\nT: %.1f K\nrho: %.6f kg/m3\ngam: %.3f\nPt: %.1f Pa\nTt: %.1f K\n%.6f N2, %.6f O2, %.6f H2O\nmol: %.3f\nRs: %.1f\nCp: %.1f J/kg-K\nSoS: %.1f m/s\nV: %.1f m/s\nmdot: %.3f kg/s\nA: %.3f m2\n", sta->M, sta->P, sta->T, sta->rho, sta->gam, sta->Pt, sta->Tt, sta->propN2, sta->propO2, sta->propH2O, sta->mol, sta->Rs, sta->Cp, sta->SoS, sta->V, sta->mdot, sta->A);
+	printf("\nMach %.3f\nP: %.1f Pa\nT: %.1f K\nrho: %.6f kg/m3\ngam: %.3f\nPt: %.1f Pa\nTt: %.1f K\n%.6f other gases, %.6f O2, %.6f H2O\nmol: %.3f\nRs: %.1f\nCp: %.1f J/kg-K\nSoS: %.1f m/s\nV: %.1f m/s\nmdot: %.3f kg/s\nA: %.3f m2\n", sta->M, sta->P, sta->T, sta->rho, sta->gam, sta->Pt, sta->Tt, sta->massOther, sta->massO2, sta->massH2O, sta->mol, sta->Rs, sta->Cp, sta->SoS, sta->V, sta->mdot, sta->A);
 }
 
 // isentropic relations
@@ -106,4 +106,15 @@ void Pideal(Station *sta) {
 
 void Tideal(Station *sta) {
 	sta->T = sta->P / (sta->rho * sta->Rs);
+}
+
+// some basic Rayleigh heating
+double Tt_Ttstar(Station *sta) {
+	return ((2.0 * (sta->gam +1.0) * (sta->M * sta->M)) / ((1.0 + sta->gam * (sta->M * sta->M)) * (1.0 + sta->gam * (sta->M * sta->M)))) * (1.0 + ((sta->gam - 1.0) * 0.5) * (sta->M * sta->M));
+}
+
+double Pt_Ptstar(Station *sta) {
+	double PtsB = (2.0 / (sta->gam + 1.0)) * (1.0 + ((sta->gam - 1.0) * 0.5) * (sta->M * sta->M));
+	double PtsC = sta->gam / (sta->gam - 1.0);
+	return ((sta->gam + 1.0) / (1.0 + sta->gam * (sta->M * sta->M))) * pow(PtsB, PtsC);
 }
