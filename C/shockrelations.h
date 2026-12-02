@@ -1,12 +1,22 @@
 // shock relations header with a few solvers
+typedef enum {
+	NORMAL = 0,
+	STRONG = 1,
+	WEAK = 2
+} ShockType;
 
 typedef struct {
 	double theta;
 	double beta;
+	ShockType type;
 } Shock;
 
 void printShock(Shock *sho) {
-	printf("\ntheta: %.3f deg\nbeta: %.3f deg\n", sho->theta, sho->beta);
+	if (sho->type == NORMAL) {
+		printf("\nNormal shock\ntheta: %.3f deg\nbeta: %.3f deg\n", sho->theta, sho->beta);
+	} else if (sho->type == WEAK) {
+		printf("\nWeak shock\ntheta: %.3f deg\nbeta: %3f deg\n", sho->theta, sho->beta);
+	} else printf("\nChungus error\n");
 }
 
 // normal shock relations
@@ -106,7 +116,48 @@ void obliqueBeta(Station *sta, Shock *sho) {
 	obliqueBeta_linearSearch(sta, sho);
 }
 
-// TODO actually update post-shock conditions, and assess which sort of shock will be occuring
+// solve shock - returns a shock, determines whether it's normal or oblique (strong shocks coded in for future developments), updatse conditions
+void solveNormalShock(Station *sta, Shock *sho) {
+	sta->P *= normalPr(sta);
+	sta->T *= normalTr(sta);
+	sta->rho *= normalRhor(sta);
+	sta->Pt *= normalPtr(sta);
+	// Tt remains constant
+	sta->M = normalMout(sta);
+	gam_T(sta);
+	getCp(sta);
+	sta->Tt = sta->T * Tt_T(sta);
+	getSoS(sta);
+	getVel(sta);
+	sho->type = NORMAL;
+}
+
+void solveObliqueShock(Station *sta, Shock *sho) {
+	obliqueBeta(sta, sho);
+	sta->P *= obliquePr(sta, sho);
+	sta->T *= obliqueTr(sta, sho);
+	sta->rho *= obliqueRhor(sta, sho);
+	sta->Pt *= obliquePtr(sta, sho);
+	// Tt constant
+	obliqueMout(sta, sho);
+	gam_T(sta);
+	getCp(sta);
+	sta->Tt = sta->T * Tt_T(sta);
+	getSoS(sta);
+	getVel(sta);
+	sho->type = WEAK;
+}
+
+Shock solveShock(Station *sta, double *theta) {
+	Shock sho;
+	sho.theta = *theta;
+	double maxDeflection = maxTheta(sta);
+	if (sho.theta < maxDeflection) {
+		if (sta->M > 1.05) solveObliqueShock(sta, &sho);
+		else solveNormalShock(sta, &sho);
+	} else solveNormalShock(sta, &sho);
+	return sho;
+}
 
 // Prandtl-Meyer expansion fans
 double PrandtlMeyerAngle(Station *sta) {
