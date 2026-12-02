@@ -6,39 +6,21 @@
 // define the precision of the program
 #define OBLIQUE_BETA_STEP 0.001
 #define PM_MACH_STEP 0.0001
+#define FORCE_NORMAL_MACH 1.05
 
 // import all the subsections of the program in order
 #include "constants.h"
 #include "gasdynamics.h"
 #include "isa.h"
 #include "shockrelations.h"
-#include "combustion.h"
-
-// probably good to define all major functions here instead of in headers
-// less confusion
-Station getAmbient(double altitude, double Mach) {
-	Station amb;
-	resetStation(&amb);
-	getISA_PTrho(&amb, &altitude);
-	amb.M = Mach;
-	amb.gam = GAMI_AIR;
-	amb.Pt = amb.P * Pt_P(&amb);
-	amb.Tt = amb.T * Tt_T(&amb);
-	amb.mol = MOL_AIR;
-	amb.Rs = RS_AIR;
-	getCp(&amb);
-	getSoS(&amb);
-	getVel(&amb);
-	return amb;
-}
+#include "solvers.h"
 
 void testFormulaegg() {
-	Station sta = getAmbient(1000.0, 5.0);
-	
-
+	Station sta = getAmbientStation(16000.0, 5.0);	
 	printStation(&sta);
-	double Thort = 6.0;
-	PrandtlMeyerMout(&sta, &Thort);
+	double Thort = 10.0;
+	Shock cock = solveShock(&sta, &Thort);
+	printShock(&cock);
 	printStation(&sta);
 }
 
