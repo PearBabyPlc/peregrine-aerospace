@@ -18,3 +18,16 @@ static const double RS_AIR = R_UNIV / MOL_AIR;
 static const double G_MOL = G_EARTH * MOL_AIR;
 static const double MASS_OTHER_AIR = 1.0 - MASS_O2_AIR;
 static const double MOL_OTHER = (MOL_AIR - (MASS_O2_AIR * MOL_O2)) / MASS_OTHER_AIR;
+
+// these might be updated in future (loops and stuff) for additional gases
+typedef enum {
+	OTHER_GASES = 0,
+	OXYGEN = 1,
+	WATER_VAPOUR = 2
+} MassFracs;
+
+static const double MolarMasses[] = {
+	MOL_OTHER,
+	MOL_O2,
+	MOL_H2O
+};
