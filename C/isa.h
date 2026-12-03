@@ -1,6 +1,6 @@
 // international standard atmosphere
-double geopotentialHeight(double *geom) {
-	return (R_EARTH * (*geom)) / (R_EARTH + (*geom));
+double geopotentialHeight(double geom) {
+	return (R_EARTH * (geom)) / (R_EARTH + (geom));
 }
 
 static const double ISA_Tref[] = {
@@ -51,13 +51,13 @@ static const double ISA_Href[] = {
 	90000.0
 };
 
-int getISAlayer(double *geop) {
+int getISAlayer(double geop) {
 	int i;
 	for (i = 1; i < 9; i++) {
-		if (*geop < ISA_Href[i]) {
+		if (geop < ISA_Href[i]) {
 			i -= 1;
 			break;
-		} else if (*geop >= 90000.0) {
+		} else if (geop >= 90000.0) {
 			i = 8;
 			break;
 		} else continue;
@@ -65,9 +65,9 @@ int getISAlayer(double *geop) {
 	return i;
 }
 
-void getISA_PTrho(Station *sta, double *altitude) {
+void getISA_PTrho(Station *sta, double altitude) {
 	double geop = geopotentialHeight(altitude);
-	int layer = getISAlayer(&geop);
+	int layer = getISAlayer(geop);
 	if (ISA_lapse[layer] != 0.0) {
 		sta->T = ISA_Tref[layer] + (ISA_lapse[layer] * (geop - ISA_Href[layer]));
 		double aP = ISA_Tref[layer] / sta->T;
