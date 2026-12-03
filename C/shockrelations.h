@@ -54,9 +54,9 @@ double MachAngle(Station *sta) {
 	return asin(1.0 / sta->M) * RAD_DEG;
 }
 
-double obliqueTheta(Station *sta, double *beta) {
-	double tanBeta = tan(*beta * DEG_RAD);
-	double sinBeta = sin(*beta * DEG_RAD);
+double obliqueTheta(Station *sta, double beta) {
+	double tanBeta = tan(beta * DEG_RAD);
+	double sinBeta = sin(beta * DEG_RAD);
 	return atan(1.0 / (tanBeta * ((((sta->gam + 1.0) * (sta->M * sta->M)) / (2.0 * ((sta->M * sta->M) * (sinBeta * sinBeta) - 1.0))) - 1.0))) * RAD_DEG;
 }
 
@@ -99,7 +99,7 @@ void obliqueBeta_linearSearch(Station *sta, Shock *sho) {
 	double candidateTheta;
 	for (i = 0; i < OBLIQUE_BETA_ITERS; i++) {
 		candidateBeta += OBLIQUE_BETA_STEP;
-		candidateTheta = obliqueTheta(sta, &candidateBeta);
+		candidateTheta = obliqueTheta(sta, candidateBeta);
 		if (fabs(candidateTheta - sho->theta) <= OBLIQUE_BETA_STEP) break;
 		//else if ((candidateTheta - sho->theta) >= 0.0) break;
 		//i don't think this is needed, since theta step is smaller than beta step
@@ -148,14 +148,15 @@ void solveObliqueShock(Station *sta, Shock *sho) {
 	sho->type = WEAK;
 }
 
-Shock solveShock(Station *sta, double *theta) {
+Shock solveShock(Station *sta, double theta) {
 	Shock sho;
-	sho.theta = *theta;
+	sho.theta = theta;
 	double maxDeflection = maxTheta(sta);
 	if (sho.theta < maxDeflection) {
 		if (sta->M > 1.05) solveObliqueShock(sta, &sho);
 		else solveNormalShock(sta, &sho);
 	} else solveNormalShock(sta, &sho);
+	getA_fromMdot(sta);
 	return sho;
 }
 
@@ -171,15 +172,25 @@ double maxPMangle(Station *sta) {
 static const double PM_MACH_ITERS = 40.0 / PM_MACH_STEP;
 static const double PM_ANGLE_STEP = 10.0 * PM_MACH_STEP;
 
-void PrandtlMeyerMout(Station *sta, double *theta) {
+void PrandtlMeyerMout(Station *sta, double theta) {
 	int i;
 	double PMin = PrandtlMeyerAngle(sta);
 	double candidatePM;
 	for (i = 0; i < PM_MACH_ITERS; i++) {
 		candidatePM = PrandtlMeyerAngle(sta);
-		if (fabs((candidatePM - PMin) - *theta) <= PM_ANGLE_STEP) break;
+		if (fabs((candidatePM - PMin) - theta) <= PM_ANGLE_STEP) break;
 		else sta->M += PM_MACH_STEP;
 	}
 }
 
-// TODO actually update post-expansion conditions
+void solveExpansionFan(Station *sta, double theta) {
+	PrandtlMeyerMout(sta, theta);
+	sta->P = sta->Pt * P_Pt(sta);
+	sta->T = sta->Tt * T_Tt(sta);
+	rhoIdeal(sta);
+	gam_T(sta);
+	getCp(sta);
+	getSoS(sta);
+	getVel(sta);
+	getA_fromMdot(sta);
+}
