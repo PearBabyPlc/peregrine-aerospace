@@ -8,6 +8,8 @@
 #define PM_MACH_STEP 0.0001
 #define FORCE_NORMAL_MACH 1.05
 
+// NOTE TO SELF: PASS BY VALUE IF A FUNCTION'S INPUT PARAM IS A double OR SMALLER
+
 // import all the subsections of the program in order
 #include "constants.h"
 #include "gasdynamics.h"
@@ -16,13 +18,18 @@
 #include "solvers.h"
 
 void testFormulaegg() {
-	Station sta = getAmbientStation(16000.0, 5.0);	
+	Station sta = getAmbientStation(500.0, 0.8, 10.0);
+	Compressor_Turbine curbo;
+	curbo.compEff = 0.75;
+	curbo.turbEff = 0.8;
+	curbo.CPR = 32.0;
 	printStation(&sta);
-	double Thort = 10.0;
-	Shock cock = solveShock(&sta, &Thort);
-	printShock(&cock);
+	basicCompressor(&sta, &curbo);
 	printStation(&sta);
-}
+	basicTurbine(&sta, &curbo);
+	printStation(&sta);
+	printCompTurb(&curbo);
+	}
 
 int main() {
 	clock_t start = clock();
