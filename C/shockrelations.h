@@ -1,4 +1,6 @@
 // shock relations header with a few solvers
+
+// TODO remove shocktype bullshit, that's just inefficient as hell, just return shock angle and update conditions.
 typedef enum {
 	NORMAL = 0,
 	STRONG = 1,
@@ -130,6 +132,8 @@ void solveNormalShock(Station *sta, Shock *sho) {
 	getSoS(sta);
 	getVel(sta);
 	sho->type = NORMAL;
+	sho->theta = 0.0;
+	sho->beta = 90.0;
 }
 
 void solveObliqueShock(Station *sta, Shock *sho) {
