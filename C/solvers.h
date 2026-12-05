@@ -29,7 +29,6 @@ Station bypassAirflow(Station *sta, double bypassRatio) {
 	return byp;
 }
 
-#define R_COEFF_MIX 24.94338
 void mixAirflows(Station *sta, Station *byp) {
 	double uB = sqrt((R_COEFF_MIX * sta->T) / sta->mol);
 	double uC = sqrt((R_COEFF_MIX * byp->T) / byp->mol);
@@ -54,7 +53,6 @@ void mixAirflows(Station *sta, Station *byp) {
 	sta->Tt = sta->T * Tt_T(sta);
 	resetStation(byp);
 }
-#undef R_COEFF_MIX
 
 typedef struct {
 	double compEff;
@@ -70,10 +68,11 @@ void basicCompressor(Station *sta, Compressor_Turbine *com) {
 	sta->Pt *= com->CPR;
 	sta->Tt *= pow(com->CPR, compA);
 	gam_T(sta);
-	getCp(sta);
 	sta->T = sta->Tt * T_Tt(sta);
 	sta->P = sta->Pt * P_Pt(sta);
 	rhoIdeal(sta);
+	gam_T(sta);
+	getCp(sta);
 	getSoS(sta);
 	getVel(sta);
 	getA_fromMdot(sta);
@@ -87,10 +86,11 @@ void basicTurbine(Station *sta, Compressor_Turbine *tur) {
 	turbB = (sta->gam - 1.0) / sta->gam;
 	sta->Tt *= pow(tur->TPR, turbB);
 	gam_T(sta);
-	getCp(sta);
 	sta->T = sta->Tt * T_Tt(sta);
 	sta->P = sta->Pt * P_Pt(sta);
 	rhoIdeal(sta);
+	gam_T(sta);
+	getCp(sta);
 	getSoS(sta);
 	getVel(sta);
 	getA_fromMdot(sta);
@@ -100,14 +100,138 @@ void printCompTurb(Compressor_Turbine *ct) {
 	printf("\nCompressor efficiency: %.4f\nTurbine efficiency: %.4f\nCPR: %.2f\nTPR: %.6f\nPower: %.1f Watts", ct->compEff, ct->turbEff, ct->CPR, ct->TPR, ct->Power);
 }
 
-void subsonicDiffuser_M(Station *sta, double Mout) {
+// diffusers and convergers, subsonic
+void diffuser_A(Station *sta, double Aout) {
+	while (sta->A <= Aout) {
+		sta->M -= SOLVER_MACH_STEP;
+
+		sta->P = sta->Pt * P_Pt(sta);
+		sta->T = sta->Tt * T_Tt(sta);
+		gam_T(sta);
+		getCp(sta);
+		rhoIdeal(sta);
+		sta->Pt = sta->P * Pt_P(sta);
+		sta->Tt = sta->T * Tt_T(sta);
+		getSoS(sta);
+		sta->V = sta->SoS * sta->M;
+		sta->A = sta->mdot / (sta->V * sta->rho);
+		
+		if (sta->A >= Aout) break;
+		else continue;
+	}
 }
 
-void subsonicDiffuser_A(Station *sta, double Aout) {
+void converger_A(Station *sta, double Aout) {
+	while (sta->A >= Aout) {
+		sta->M += SOLVER_MACH_STEP;
+		
+		sta->P = sta->Pt * P_Pt(sta);
+		sta->T = sta->Tt * T_Tt(sta);
+		gam_T(sta);
+		getCp(sta);
+		rhoIdeal(sta);
+		sta->Pt = sta->P * Pt_P(sta);
+		sta->Tt = sta->T * Tt_T(sta);
+		getSoS(sta);
+		sta->V = sta->SoS * sta->M;
+		sta->A = sta->mdot / (sta->V * sta->rho);
+
+		if (sta->A <= Aout) break;
+		else continue;
+	}
 }
 
-void subsonicConverger_M(Station *sta, double Mout) {
+void convergentThroat(Station *sta) {
+	while (sta->M <= 1.0) {
+		sta->M += SOLVER_MACH_STEP;
+
+		sta->P = sta->Pt * P_Pt(sta);
+		sta->T = sta->Tt * T_Tt(sta);
+		gam_T(sta);
+		getCp(sta);
+		rhoIdeal(sta);
+		sta->Pt = sta->P * Pt_P(sta);
+		sta->Tt = sta->T * Tt_T(sta);
+		getSoS(sta);
+		sta->V = sta->SoS * sta->M;
+		sta->A = sta->mdot / (sta->V * sta->rho);
+
+		if (sta->M >= 1.0) break;
+		else continue;
+	}
 }
 
-void subsonicConverger_A(Station *sta, double Aout) {
+// supersonic ejector
+void ejector_AP(Station *sta, double Aout, double Pamb) {
+	while (sta->A <= Aout) {
+		sta->M += SOLVER_MACH_STEP;
+		sta->T = sta->Tt * T_Tt(sta);
+		sta->P = sta->Pt * P_Pt(sta);
+		rhoIdeal(sta);
+		sta->Pt = sta->P * Pt_P(sta);
+		sta->Tt = sta->T * Tt_T(sta);
+		getSoS(sta);
+		sta->V = sta->SoS * sta->M;
+		sta->A = sta->mdot / (sta->V * sta->rho);
+		gam_T(sta);
+		getCp(sta);
+		if (sta->A >= Aout) break;
+		else if (sta->P < (EJECTOR_BACKP_MARGIN * Pamb)) break;
+		else continue;
+	}
+}
+
+// supersonic inlet, prints shock info but does not save it
+void supersonicInlet(Station *sta, double inletAngle) {
+	Shock sho;
+	printf("\nInlet ramp\n");
+	while (sho.type != NORMAL) {
+		sho = solveShock(sta, inletAngle);
+		printf("beta=%.3fdeg, theta=%.1fdeg\n", sho.beta, sho.theta);
+		if (sho.beta == 90.0) break;
+		else continue;
+	}
+}
+
+// combustor
+double basicCombustor(Station *sta, double maxTemp) {
+	double fuelBurn = 0.0;
+	double stepFuelBurn = 0.0;
+	double prevTt = 0.0;
+	double Ttstar = 0.0;
+	double Ptstar = 0.0;
+	while (sta->massFracs[OXYGEN] >= MIN_O2_COMBUSTION) {
+		prevTt = sta->Tt;
+		Ttstar = prevTt / Tt_Ttstar(sta);
+		Ptstar = sta->Pt / Pt_Ptstar(sta);
+		sta->M += SOLVER_MACH_STEP;
+		sta->Tt = Ttstar * Tt_Ttstar(sta);
+		sta->Pt = Ptstar * Pt_Ptstar(sta);
+
+		stepFuelBurn = ((sta->Tt - prevTt) * sta->mdot * sta->Cp) / LHV_H2;
+		fuelBurn += stepFuelBurn;
+		sta->massFracs[OTHER_GASES] *= sta->mdot;
+		sta->massFracs[OXYGEN] *= sta->mdot;
+		sta->massFracs[WATER_VAPOUR] *= sta->mdot;
+		sta->massFracs[OXYGEN] -= stepFuelBurn * STOICH_O2_H2;
+		sta->massFracs[WATER_VAPOUR] += stepFuelBurn * STOICH_H2O_H2;
+		sta->mdot += stepFuelBurn;
+		getMol(sta);
+		sta->Rs = R_UNIV / sta->mol;
+
+		sta->T = sta->Tt * T_Tt(sta);
+		gam_T(sta);
+		getCp(sta);
+		sta->P = sta->Pt * P_Pt(sta);
+		rhoIdeal(sta);
+		sta->Pt = sta->P * Pt_P(sta);
+		sta->Tt = sta->T * Tt_T(sta);
+		getSoS(sta);
+		sta->V = sta->SoS * sta->M;
+		sta->A = sta->mdot / (sta->V * sta->rho);
+
+		if (sta->T >= maxTemp) break;
+		else continue;
+	}
+	return fuelBurn;
 }
