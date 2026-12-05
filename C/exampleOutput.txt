@@ -1,0 +1,230 @@
+Compiling...
+Compiled!
+Program running below...
+==================================================
+
+Ambient
+Mach 3.000
+P: 5529.6 Pa
+T: 216.7 K
+rho: 0.088913 kg/m3
+gam: 1.400
+Pt: 203116.6 Pa
+Tt: 606.6 K
+0.768600 other gases, 0.231400 O2, 0.000000 H2O
+mol: 28.9644
+Rs: 287.1
+Cp: 1004.7 J/kg-K
+SoS: 295.1 m/s
+V: 885.2 m/s
+mdot: 1574.141 kg/s
+A: 20.000 m2
+
+Inlet ramp
+beta=27.382deg, theta=10.0deg
+beta=31.792deg, theta=10.0deg
+beta=37.595deg, theta=10.0deg
+beta=46.325deg, theta=10.0deg
+beta=90.000deg, theta=0.0deg
+
+Normal shock
+Mach 0.750
+P: 122947.5 Pa
+T: 542.9 K
+rho: 0.788893 kg/m3
+gam: 1.382
+Pt: 178721.1 Pa
+Tt: 601.4 K
+0.768600 other gases, 0.231400 O2, 0.000000 H2O
+mol: 28.9644
+Rs: 287.1
+Cp: 1037.6 J/kg-K
+SoS: 464.2 m/s
+V: 348.3 m/s
+mdot: 1574.141 kg/s
+A: 5.729 m2
+
+Post-diffuser
+Mach 0.271
+P: 169814.6 Pa
+T: 592.7 K
+rho: 0.998173 kg/m3
+gam: 1.377
+Pt: 178584.7 Pa
+Tt: 600.9 K
+0.768600 other gases, 0.231400 O2, 0.000000 H2O
+mol: 28.9644
+Rs: 287.1
+Cp: 1049.2 J/kg-K
+SoS: 483.9 m/s
+V: 131.3 m/s
+mdot: 1574.141 kg/s
+A: 12.006 m2
+
+Low pressure compressor
+Mach 0.271
+P: 1018887.5 Pa
+T: 967.6 K
+rho: 3.668260 kg/m3
+gam: 1.338
+Pt: 1071508.0 Pa
+Tt: 981.0 K
+0.768600 other gases, 0.231400 O2, 0.000000 H2O
+mol: 28.9644
+Rs: 287.1
+Cp: 1137.5 J/kg-K
+SoS: 609.5 m/s
+V: 165.4 m/s
+mdot: 1574.141 kg/s
+A: 2.594 m2
+
+Core A=1.297 mdot=787.1 V=165.4
+Bypass A=1.297 mdot=787.1 V=165.4
+
+High pressure compressor
+Mach 0.271
+P: 8162476.5 Pa
+T: 1637.7 K
+rho: 17.363120 kg/m3
+gam: 1.307
+Pt: 8572064.2 Pa
+Tt: 1658.0 K
+0.768600 other gases, 0.231400 O2, 0.000000 H2O
+mol: 28.9644
+Rs: 287.1
+Cp: 1221.2 J/kg-K
+SoS: 783.9 m/s
+V: 212.8 m/s
+mdot: 787.070 kg/s
+A: 0.213 m2
+
+Main combustor, fuel burn = 1.420 kg LH2 per second
+Mach 0.288
+P: 8080836.8 Pa
+T: 1810.0 K
+rho: 15.434774 kg/m3
+gam: 1.304
+Pt: 8528185.4 Pa
+Tt: 1832.9 K
+0.767216 other gases, 0.216693 O2, 0.016091 H2O
+mol: 28.7449
+Rs: 289.3
+Cp: 1241.7 J/kg-K
+SoS: 826.2 m/s
+V: 238.3 m/s
+mdot: 788.490 kg/s
+A: 0.214 m2
+
+High pressure turbine, power = 823751.3, TPR = 0.845470
+Mach 0.288
+P: 6832103.0 Pa
+T: 1740.6 K
+rho: 13.570018 kg/m3
+gam: 1.305
+Pt: 7210322.7 Pa
+Tt: 1762.6 K
+0.767216 other gases, 0.216693 O2, 0.016091 H2O
+mol: 28.7449
+Rs: 289.3
+Cp: 1237.5 J/kg-K
+SoS: 810.6 m/s
+V: 233.8 m/s
+mdot: 788.490 kg/s
+A: 0.249 m2
+
+Low pressure turbine, power, 1306144.3, TPR = 0.365342
+Mach 0.288
+P: 2495916.5 Pa
+T: 1375.5 K
+rho: 6.273231 kg/m3
+gam: 1.315
+Pt: 2634230.5 Pa
+Tt: 1393.0 K
+0.767216 other gases, 0.216693 O2, 0.016091 H2O
+mol: 28.7449
+Rs: 289.3
+Cp: 1207.1 J/kg-K
+SoS: 723.4 m/s
+V: 208.6 m/s
+mdot: 788.490 kg/s
+A: 0.602 m2
+
+Bypass mixed in
+Mach 0.281
+P: 1489415.3 Pa
+T: 1173.3 K
+rho: 4.405312 kg/m3
+gam: 1.324
+Pt: 1569065.7 Pa
+Tt: 1188.4 K
+0.767908 other gases, 0.224047 O2, 0.008045 H2O
+mol: 28.8546
+Rs: 288.1
+Cp: 1177.1 J/kg-K
+SoS: 669.1 m/s
+V: 188.3 m/s
+mdot: 1575.560 kg/s
+A: 1.899 m2
+
+Afterburner, fuel burn = 34.368 kg LH2 per second
+Mach 0.599
+P: 1121952.9 Pa
+T: 3008.2 K
+rho: 1.177689 kg/m3
+gam: 1.293
+Pt: 1406879.7 Pa
+Tt: 3166.3 K
+0.751515 other gases, 0.049850 O2, 0.198635 H2O
+mol: 26.2543
+Rs: 316.7
+Cp: 1399.2 J/kg-K
+SoS: 1109.7 m/s
+V: 665.1 m/s
+mdot: 1609.928 kg/s
+A: 2.055 m2
+
+Ejector throat
+Mach 1.000
+P: 769246.3 Pa
+T: 2761.6 K
+rho: 0.879585 kg/m3
+gam: 1.294
+Pt: 1407322.0 Pa
+Tt: 3167.5 K
+0.751515 other gases, 0.049850 O2, 0.198635 H2O
+mol: 26.2543
+Rs: 316.7
+Cp: 1394.7 J/kg-K
+SoS: 1063.7 m/s
+V: 1064.1 m/s
+mdot: 1609.928 kg/s
+A: 1.720 m2
+
+Ejector outlet
+Mach 3.895
+P: 9372.7 Pa
+T: 874.8 K
+rho: 0.033831 kg/m3
+gam: 1.345
+Pt: 1407322.0 Pa
+Tt: 3167.5 K
+0.751515 other gases, 0.049850 O2, 0.198635 H2O
+mol: 26.2543
+Rs: 316.7
+Cp: 1233.4 J/kg-K
+SoS: 610.5 m/s
+V: 2378.3 m/s
+mdot: 1609.928 kg/s
+A: 20.010 m2
+
+Thrust: 2512.281 kN
+Vex: 70199.5 m/s
+Isp: 7158.4 seconds
+Total fuel burn: 35.788 kg/sec
+(MCC: 1.420kg/s)
+(AB: 34.368kg/s)
+
+Program finished in 9.576000 ms
+
+==================================================
+Program finished!
