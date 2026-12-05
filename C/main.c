@@ -1,5 +1,3 @@
-// this build isn't terribly well optimised. end goal: inlet+
-
 #include <stdio.h>
 #include <stdlib.h>
 #include <math.h>
