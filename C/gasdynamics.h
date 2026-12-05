@@ -59,34 +59,15 @@ double Pt_P(Station *sta) {
 }
 
 double T_Tt(Station *sta) {
-	return 1.0 / (1.0 + ((sta->gam - 1.0) * 0.5) + (sta->M * sta->M));
+	return 1.0 / Tt_T(sta);
 }
 
 double P_Pt(Station *sta) {
-	double PtA = 1.0 + ((sta->gam - 1.0) * 0.5) * (sta->M * sta->M);
-	double PtB = sta->gam / (sta->gam - 1.0);
-	return 1.0 / pow(PtA, PtB);
+	return 1.0 / Pt_P(sta);
 }
 
 double q_rhoV(Station *sta) {
 	return 0.5 * sta->rho * sta->V * sta->V;
-}
-
-// doing this prevents doubles being introduced into the scope of functions that don't need them
-void getTt_fromT(Station *sta) {
-	sta->Tt = sta->T * Tt_T(sta);
-}
-
-void getPt_fromP(Station *sta) {
-	sta->Pt = sta->P * Pt_P(sta);
-}
-
-void getT_fromTt(Station *sta) {
-	sta->T = sta->Tt * T_Tt(sta);
-}
-
-void getP_fromPt(Station *sta) {
-	sta->P = sta->Pt * P_Pt(sta);
 }
 
 void getSoS(Station *sta) {
@@ -115,9 +96,9 @@ void getRs(Station *sta) {
 }
 
 void gam_T(Station *sta) {
-	double TT = THETA / sta->T;
-	double eTT = exp(TT);
-	sta->gam = 1.0 + ((GAMI_AIR - 1.0) / (1.0 + (GAMI_AIR) * (TT * TT * (eTT / ((eTT - 1.0) * (eTT - 1.0))))));
+	double Agam = THETA / sta->T;
+	double Bgam = exp(Agam);
+	sta->gam = 1.0 + ((GAMI_AIR - 1.0) / (1.0 + (((GAMI_AIR * Agam * Agam * Bgam) - (Agam * Agam * Bgam)) / ((Bgam * Bgam) - (2.0 * Bgam) + 1.0))));
 }
 
 void getCp(Station *sta) {
